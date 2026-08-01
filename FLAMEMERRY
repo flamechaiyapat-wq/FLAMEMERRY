@@ -1,0 +1,64 @@
+-- โหลด Rayfield Library
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- สร้าง Window หลัก
+local Window = Rayfield:CreateWindow({
+   Name = "Auto Collect Wool | Hub",
+   LoadingTitle = "กำลังโหลดสคริปต์...",
+   LoadingSubtitle = "by Your Friend",
+   ConfigurationSaving = {
+      Enabled = false,
+   },
+   KeySystem = false, -- ปิดระบบใส่ คีย์ (เข้าเล่นได้เลย)
+})
+
+-- สร้าง Tab สำหรับฟังก์ชั่น
+local MainTab = Window:CreateTab("Main", 4483362458) -- ไอคอนรูปรวงข้าว/ฟาร์ม
+
+-- ตัวแปรควบคุมการทำงาน
+local _G.AutoCollect = false
+
+-- ฟังก์ชั่นส่ง Remote CollectWool
+local function collectWool()
+    local args = { 1030 }
+    local remotes = game:GetService("ReplicatedStorage"):FindFirstChild("Shared") 
+        and game:GetService("ReplicatedStorage").Shared:FindFirstChild("Remotes")
+    
+    if remotes and remotes:FindFirstChild("CollectWoolEvent") then
+        remotes.CollectWoolEvent:FireServer(unpack(args))
+    end
+end
+
+-- ลูปทำงานเบื้องหลังเมื่อเปิด Toggle
+task.spawn(function()
+    while task.wait(0.1) do --ปรับความเร็วการรันได้ตรงนี้ (0.1 = ทำงานทุก 0.1 วินาที)
+        if _G.AutoCollect then
+            pcall(collectWool)
+        end
+    end
+end)
+
+-- สร้างปุ่ม Toggle เปิด-ปิด ฟังก์ชั่นเก็บ Wool
+local Toggle = MainTab:CreateToggle({
+   Name = "Auto Collect Wool (เก็บ Wool อัตโนมัติ)",
+   CurrentValue = false,
+   Flag = "CollectWoolToggle",
+   Callback = function(Value)
+      _G.AutoCollect = Value
+      if Value then
+          Rayfield:Notify({
+             Title = "ระบบเก็บ Wool",
+             Content = "เริ่มทำงานแล้ว!",
+             Duration = 2,
+             Image = 4483362458,
+          })
+      else
+          Rayfield:Notify({
+             Title = "ระบบเก็บ Wool",
+             Content = "หยุดทำงานแล้ว!",
+             Duration = 2,
+             Image = 4483362458,
+          })
+      end
+   end,
+})
